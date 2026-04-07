@@ -1,0 +1,54 @@
+homography_matrix:
+- - -0.22850757244237516
+  - 0.36729138568444336
+  - -27.113201565009962
+- - 0.23780107756947685
+  - 0.3040544269450665
+  - -483.15887215411783
+- - 0.00010250829677587243
+  - 0.0012315746385802046
+  - 1.0
+metadata:
+  calibration_date: '2025-11-18 23:03:13'
+  method: manual_4_point_v2
+  camera_type: OAK-D Lite
+  num_points: 5
+  origin_pixel:
+  - 1076
+  - 740
+calibration_points:
+- pixel:
+  - 1079.0
+  - 741.0
+  robot:
+  - 0.0
+  - 0.0
+  description: Center/Origin
+- pixel:
+  - 1262.0
+  - 604.0
+  robot:
+  - -50.0
+  - 0.0
+  description: Left
+- pixel:
+  - 866.0
+  - 914.0
+  robot:
+  - 50.0
+  - 0.0
+  description: Right
+- pixel:
+  - 862.0
+  - 612.0
+  robot:
+  - 0.0
+  - -50.0
+  description: Forward
+- pixel:
+  - 1342.0
+  - 911.0
+  robot:
+  - 0.0
+  - 50.0
+  description: Backward [Optional]

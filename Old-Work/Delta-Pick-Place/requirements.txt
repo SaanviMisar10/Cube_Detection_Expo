@@ -1,0 +1,25 @@
+# Requirements for OAK-D Lite YOLO Detection and Integration
+# Install with: pip install -r requirements.txt
+
+# OAK-D Lite Camera Support
+depthai>=2.23.0
+
+# YOLO Model (Ultralytics)
+ultralytics>=8.0.0
+
+# Computer Vision
+opencv-python>=4.8.0
+
+# Numerical Computing
+numpy>=1.24.0
+
+# Serial Communication (for Arduino/Delta Robot)
+pyserial>=3.5
+
+# Configuration File Support
+pyyaml>=6.0
+
+# Optional: For better performance
+# torch>=2.0.0  # Uncomment if you want to use GPU acceleration
+# torchvision>=0.15.0
+

@@ -1,0 +1,100 @@
+serial:
+  port: /dev/ttyUSB0
+  baud_rate: 921600
+conveyor:
+  speed: 10000
+  acceleration: 10000
+  direction: 1  # 1 = forward (default), -1 = reverse (calls ChangeDirection)
+robot:
+  gripper_calibration_file: gripper_calibration.yaml  # Angle offset and scale
+  pick_z_height: -55.0
+  post_pick_lift: 38.0
+  place_position:
+  - 100.0
+  - 0.0
+  - 0.0
+  home_position:
+  - 0.0
+  - 0.0
+  - 0.0
+  movement_speed_mm_s: 150.0
+  place_z_height: 0.0
+  pick_y_offset: -45.0
+  place_y_offset: -47.5
+camera:
+  type: oak_d_lite
+  socket: CAM_A
+  model_path: runs/obb/cube_obb/yolov8s/weights/best.pt
+detection:
+  confidence_threshold: 0.3
+  cake_confidence: 0.8       # Confidence threshold for cake detection
+  holder_confidence: 0.5     # Confidence threshold for holder detection
+  inference_size: 640
+  device: null
+  target_zone:
+    x: 1079
+    y: 741
+    tolerance: 7
+  time_threshold: 0.1
+  frame_size:
+  - 2104
+  - 1560
+immediate_pick:
+  enabled: true
+  workspace_pixel_bounds:
+    x_min: 796
+    x_max: 1331
+    y_min: 492
+    y_max: 1030
+  trigger_zone:
+    x_min: 750
+    x_max: 1350
+    y_min: 490
+    y_max: 1010
+  robot_movement_time: 0.3
+  arrival_buffer: 0.0
+  compensation_factor: 1.05
+  use_lead_compensation: true
+  stop_conveyor_for_pick: false
+  trigger_early: true
+  early_trigger_distance: 180
+  position_smoothing_frames: 3
+  min_detection_confidence: 0.45
+picking_mode: immediate
+calibration:
+  enabled: true
+  calibration_file: calibration.yaml
+  workspace_limits:
+    x_min: -67.5
+    x_max: 67.5
+    y_min: -90.0
+    y_max: 90.0
+  origin_pixel:
+  - 1079
+  - 741
+  checkerboard_size:
+  - 9
+  - 6
+  square_size_mm: 19.42
+  validation:
+    max_reprojection_error: 5.0
+    require_validation: true
+timing:
+  use_feedback_control: true
+  home_to_pick_delay: 0.5
+  hover_to_pick_delay: 0.2 # Time for vertical descent to pick position
+  pick_to_lift_delay: 0.2
+  lift_to_place_delay: 0.2
+  place_to_home_delay: 0.8
+  long_movement_delay: 0.2
+  short_movement_delay: 0.2
+  gripper_delay: 0.4
+  settling_time: 0.05
+  place_settling_delay: 0.3
+  feedback_timeout: 10.0
+display:
+  show_video: true
+  show_annotations: true
+logging:
+  verbose: false
+  log_file: null

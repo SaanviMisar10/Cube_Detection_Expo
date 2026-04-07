@@ -1,0 +1,142 @@
+# Configuration file for Delta Robot Pick and Place System
+
+# Serial Communication Settings
+serial:
+  port: "/dev/ttyUSB0"  # Change to your serial port (e.g., COM3 on Windows)
+  baud_rate: 115200
+
+# Conveyor Parameters
+conveyor:
+  speed: 10000  # steps/s
+  acceleration: 10000  # steps/s²
+
+# Robot Positions (SIMPLIFIED - 4-step sequence)
+robot:
+  # Pick position is DYNAMIC (calculated from detection + calibration)
+  pick_z_height: -55.0  # Fixed Z height for all picks (mm)
+  
+  # After picking, lift straight up by this amount
+  post_pick_lift: 30.0  # mm to lift after gripping for clearance
+  
+  # Drop/place location (fixed position)
+  place_position: [-100.0, 0.0, -50.0]  # [X, Y, Z] in mm
+  
+  # Home position (starting/idle position)
+  home_position: [0.0, 0.0, 0.0]  # [X, Y, Z] in mm
+  
+  # Robot movement speed
+  movement_speed_mm_s: 150.0  # Robot movement speed in mm/s (adjust based on your robot)
+
+# Camera Settings
+camera:
+  type: "oak_d_lite"  # OAK-D Lite camera
+  socket: "CAM_A"  # RGB camera socket
+  model_path: "Yolo-Conveyor/runs/detect/cube_detection/weights/best.pt"
+
+# Detection Parameters
+detection:
+  confidence_threshold: 0.25
+  inference_size: 640  # YOLO inference size (smaller = faster, 320/640/1280). Full frame is still captured.
+  device: null  # null = auto-detect GPU/CPU, or specify 'cpu' or 'cuda'
+  target_zone:
+    x: 1079  # Target X coordinate (pixels) - from calibration (Nov 18, 23:03)
+    y: 741   # Target Y coordinate (pixels) - from calibration (Nov 18, 23:03)
+    tolerance: 7  # ± tolerance in pixels
+  time_threshold: 0.1  # Seconds object must be in zone before triggering (reduced for faster response)
+  frame_size: [2104, 1560]  # OAK-D Lite full resolution (for coordinate calculation)
+
+# Immediate Pick Configuration (NEW!)
+immediate_pick:
+  enabled: true  # Enable immediate pick mode
+  
+  # Workspace definition (pixel coordinates - from calibration data)
+  # From calibration: origin [1079, 741], calibrated Nov 18, 23:03
+  # Left[1262,604]=-50mm, Right[866,914]=+50mm, Forward[862,612]=-50mm, Back[1342,911]=+50mm
+  # Pixel ratios: 3.96 px/mm (X-axis), 2.99 px/mm (Y-axis)
+  workspace_pixel_bounds:
+    x_min: 796   # Right edge (robot +67.5mm) - from calibration
+    x_max: 1331  # Left edge (robot -67.5mm) - from calibration
+    y_min: 492   # Forward edge (robot -90mm) - from calibration
+    y_max: 1030  # Backward edge (robot +90mm) - from calibration
+  
+  # Trigger zone (LOOSE bounds for initial filter - actual validation after prediction)
+  # These are intentionally wide - just to filter obvious outliers
+  # Final validation happens after lead compensation, checking robot workspace limits
+  # From calibration (Nov 18, 23:03) with generous margins
+  trigger_zone:
+    x_min: 750   # LOOSE - workspace starts at 796, expanded for margin
+    x_max: 1350  # LOOSE - workspace ends at 1331, expanded for lead compensation
+    y_min: 490   # LOOSE - workspace starts at 492, expanded for margin
+    y_max: 1010  # LOOSE - workspace ends at 1030, expanded for margin
+  
+  # Robot timing parameters
+  robot_movement_time: 0.3  # Time for robot to move from home to pick (seconds) - TUNE THIS!
+  arrival_buffer: 0.0  # Robot arrives at exact moment (no early arrival)
+  
+  # Lead compensation settings (FRAME-BASED FLYING PICK MODE)
+  compensation_factor: 1.0  # Now actually predicting! Start at 1.0, adjust based on results
+  use_lead_compensation: true  # ENABLED - using frame-based velocity tracking!
+  
+  # Flying pick mode (NO CONVEYOR STOP!)
+  stop_conveyor_for_pick: false  # Keep conveyor running - true flying pick!
+  
+  # Prediction parameters
+  trigger_early: true  # Start robot movement early for better sync
+  early_trigger_distance: 150  # Pixels before center to start moving
+  
+  # Simplified tracking (for stable position detection)
+  position_smoothing_frames: 3  # Smooth detection over N frames (reduces jitter)
+  min_detection_confidence: 0.5  # Minimum YOLO confidence to trigger pick
+
+# Picking mode: "immediate" (new), "flying" (old), or "stop_and_pick"
+picking_mode: "immediate"
+
+# Calibration Settings
+calibration:
+  enabled: true  # Enable camera-to-robot calibration
+  calibration_file: "calibration.yaml"  # Calibration data file
+  workspace_limits:  # Robot workspace limits in mm
+    x_min: -67.5
+    x_max: 67.5
+    y_min: -90.0
+    y_max: 90.0
+  origin_pixel: [1079, 741]  # Pixel coordinate where robot (0,0) picks - from calibration (Nov 18, 23:03)
+  checkerboard_size: [9, 6]  # Internal corners (8×11 squares based on 129×174mm board)
+  square_size_mm: 19.42  # Actual: 129mm width ÷ 8 squares = 16.125mm per square
+  validation:
+    max_reprojection_error: 5.0  # Maximum acceptable reprojection error (mm)
+    require_validation: true  # Require validation before saving calibration
+
+# Movement Timing (seconds) - SIMPLIFIED
+timing:
+  use_feedback_control: true  # AUTO-FALLBACK: Tries to wait for "done", uses delays if firmware doesn't support
+  
+  # Movement delays (used if feedback control unavailable)
+  # Specific delays for each movement type:
+  home_to_pick_delay: 0.5     # Home to pick position (~55mm @ 75mm/s = 0.73s + safety)
+  pick_to_lift_delay: 0.4     # Vertical lift movement (short distance)
+  lift_to_place_delay: 1.5    # Horizontal movement to place position (~112mm @ 75mm/s = 1.49s)
+  place_to_home_delay: 0.8   # Movement back to home (~112mm @ 75mm/s = 1.49s)
+  
+  # Legacy fallback (if specific delays not found)
+  long_movement_delay: 1.5    # Default for long movements
+  short_movement_delay: 0.5   # Default for short movements
+  
+  # Action delays
+  gripper_delay: 0.3         # Delay after gripper command
+  settling_time: 0.05         # Extra wait at pick position for vibration damping (seconds)
+  place_settling_delay: 0.3   # INDEPENDENT delay at place position before releasing (seconds)
+  
+  # Feedback control settings
+  feedback_timeout: 10.0      # Max time to wait for movement completion (only used if firmware sends "done")
+
+# Display Settings
+display:
+  show_video: true  # Show detection video window
+  show_annotations: true  # Show bounding boxes and labels
+
+# Logging
+logging:
+  verbose: false  # Enable verbose logging
+  log_file: null  # Path to log file (null = no file logging)
+

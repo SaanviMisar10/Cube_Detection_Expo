@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Training runs and checkpoints (exclude everything except best.pt)
+yolo-obb/runs/**/*
+!yolo-obb/runs/
+!yolo-obb/runs/**/
+!yolo-obb/runs/**/weights/
+!yolo-obb/runs/**/weights/best.pt
+!yolo-obb/runs/**/weights/last.pt
+
+# Large model files (use Git LFS for these)
+*.pt
+!yolo-obb/runs/**/weights/best.pt
+!yolo-obb/runs/**/weights/last.pt
+
+# Dataset files
+*.jpg
+*.png
+*.json
+dataset_*/
+combined_images/
+test.v1-roboflow-instant-1--eval-.yolov8-obb/
+
+# Saved detections
+saved_detections/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ML/CV junk
+*.zip
+*.pt
+*.onnx
+*.engine
+
+# Expo/Node
+node_modules/
+.expo/
+
+
+# Logs & env
+*.log
+
+# Runs/outputs
+runs/
+
+# Data folders
+dataset_*/
+combined_images/
+
+# Weights
+Weights/
+yolo-obb/
+
+# Misc
+*.log
+.env
+
+
